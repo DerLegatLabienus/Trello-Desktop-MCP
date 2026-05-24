@@ -1,14 +1,14 @@
 // src/utils.ts
 
+export const URGENCY_KEYWORDS = ['ASAP', 'URGENT', 'DEADLINE', 'CRITICAL'];
+
 export function hasUrgencyKeyword(text: string): boolean {
-  const keywords = ['asap', 'urgent', 'deadline', 'critical'];
   const lower = text.toLowerCase();
-  return keywords.some(kw => lower.includes(kw));
+  return URGENCY_KEYWORDS.some(kw => lower.includes(kw.toLowerCase()));
 }
 
 export function extractUrgencyKeywords(text: string): string[] {
-  const keywords = ['ASAP', 'URGENT', 'DEADLINE', 'CRITICAL'];
-  return keywords.filter(kw => text.toUpperCase().includes(kw));
+  return URGENCY_KEYWORDS.filter(kw => text.toUpperCase().includes(kw));
 }
 
 export function formatDate(date: Date | null): string {
@@ -23,7 +23,12 @@ export function formatDate(date: Date | null): string {
 export function parseDueDate(trelloDate: string | null): Date | null {
   if (!trelloDate) return null;
   try {
-    return new Date(trelloDate);
+    const date = new Date(trelloDate);
+    // Validate that the date was parsed successfully
+    if (isNaN(date.getTime())) {
+      return null;
+    }
+    return date;
   } catch {
     return null;
   }
@@ -60,6 +65,8 @@ export function sanitizeCardName(name: string): string {
 }
 
 export function isMixedLanguage(text: string): boolean {
+  // Detects if text mixes Hebrew and English characters
+  // Useful for identifying cards that should use consistent language
   const hasHebrew = /[֐-׿]/.test(text);
   const hasEnglish = /[a-zA-Z]/.test(text);
   return hasHebrew && hasEnglish;
